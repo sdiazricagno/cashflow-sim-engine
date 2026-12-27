@@ -1,23 +1,47 @@
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
-from cashflow_sim.config import load_config, scenario_params
+from cashflow_sim.config import SimulationConfig, load_config
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def test_unknown_kind_rejected(tmp_path):
-    path = tmp_path / "bad.yaml"
-    path.write_text("kind: not_a_model\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="kind"):
-        load_config(path)
+CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 
 
-def test_scenario_overlay_merges_nested_keys():
-    config = load_config(ROOT / "configs/fund_pacing.yaml")
-    down = scenario_params(config, "downside")
-    assert down["fund"]["growth_rate"] == 0.06
-    assert down["fund"]["commitment"] == config["fund"]["commitment"]
-    with pytest.raises(KeyError):
-        scenario_params(config, "missing")
+@pytest.mark.parametrize(
+    "name",
+    ["private_fund.yaml", "lending_portfolio.yaml", "saas_treasury.yaml"],
+)
+def test_preset_configs_validate(name: str) -> None:
+    config = load_config(CONFIG_DIR / name)
+    assert config.n_periods > 0
+    assert "base" in config.scenarios
+    assert config.opening["cash"] >= 0
+
+
+def test_unknown_field_rejected(private_fund_config: SimulationConfig) -> None:
+    payload = private_fund_config.model_dump()
+    payload["not_a_real_field"] = 1
+    with pytest.raises(ValidationError):
+        SimulationConfig.model_validate(payload)
+
+
+def test_schedule_length_must_match_horizon(private_fund_config: SimulationConfig) -> None:
+    payload = private_fund_config.model_dump()
+    payload["drivers"]["call_rate"]["values"] = [0.1, 0.2]
+    with pytest.raises(ValidationError):
+        SimulationConfig.model_validate(payload)
+
+
+def test_missing_base_scenario_rejected(private_fund_config: SimulationConfig) -> None:
+    payload = private_fund_config.model_dump()
+    payload["scenarios"].pop("base")
+    with pytest.raises(ValidationError):
+        SimulationConfig.model_validate(payload)
+
+
+def test_missing_cash_rejected(private_fund_config: SimulationConfig) -> None:
+    payload = private_fund_config.model_dump()
+    payload["opening"].pop("cash")
+    with pytest.raises(ValidationError):
+        SimulationConfig.model_validate(payload)

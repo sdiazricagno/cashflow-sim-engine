@@ -1,27 +1,165 @@
-name: consumer_installment_book
-kind: lending_portfolio
+venture_name: Alder Street Specialty Lending Book
+venture_type: lending_portfolio
+currency: USD
+frequency: monthly
+start_date: 2026-01-31
+n_periods: 36
 seed: 7
-discount_rate: 0.09
-lending:
-  n_loans: 1200
-  total_balance: 30000000
-  wac: 0.129
-  term_months: 36
-  cpr: 0.10
-  cdr: 0.045
-  recovery: 0.38
-  recovery_lag_months: 4
+
+opening:
+  cash: 9000000
+  loan_book: 186000000
+  facility_drawn: 142000000
+  receivables: 0
+
+balance_sheet:
+  gav_accounts: [cash, loan_book, receivables]
+  liability_accounts: [facility_drawn]
+
+min_cash: 4000000
+
+facility:
+  enabled: true
+  limit: 195000000
+  annual_rate: 0.071
+  unused_fee: 0.0040
+  auto_draw: true
+  auto_repay: true
+  repay_buffer: 3500000
+
+drivers:
+  origination_amount:
+    kind: growth
+    start: 4100000
+    rate: 0.004
+    clip_min: 2500000
+    clip_max: 9000000
+  principal_rate:
+    kind: constant
+    value: 0.0175
+  coupon_annual:
+    kind: constant
+    value: 0.114
+  default_rate:
+    kind: constant
+    value: 0.022
+  recovery_rate:
+    kind: constant
+    value: 0.42
+  servicing_annual:
+    kind: constant
+    value: 0.0035
+
+computations:
+  - name: originations
+    expr: origination_amount
+  - name: defaults
+    expr: clip(default_rate * year_fraction * loan_book, 0, loan_book)
+  - name: principal
+    expr: clip(principal_rate * loan_book, 0, max(loan_book - defaults, 0))
+  - name: interest
+    expr: coupon_annual * year_fraction * max(loan_book - defaults, 0)
+  - name: recoveries
+    expr: recovery_rate * lag(defaults, 1)
+
+cashflows:
+  - name: originations
+    amount: originations
+    postings: {cash: -1.0, loan_book: 1.0}
+  - name: principal
+    amount: principal
+    postings: {cash: 1.0, loan_book: -1.0}
+  - name: interest
+    amount: interest
+    postings: {cash: 1.0}
+  - name: recoveries
+    amount: recoveries
+    postings: {cash: 1.0}
+  - name: defaults
+    amount: defaults
+    postings: {loan_book: -1.0}
+
+fees:
+  - name: servicing_fee
+    basis: loan_book
+    annual_rate: 0.0035
+    timing: beginning
+
+covenants:
+  - name: min_cash
+    expr: cash
+    operator: ">="
+    threshold: 4000000
+  - name: liquidity_coverage
+    expr: liquidity
+    operator: ">="
+    threshold: 9000000
+  - name: max_utilization
+    expr: facility_utilization
+    operator: "<="
+    threshold: 0.92
+
+metrics:
+  lp_contributions: []
+  lp_distributions: []
+  terminal_account: nav
+
 scenarios:
-  base: {}
-  downside:
-    lending:
-      cdr: 0.075
-      cpr: 0.07
-      recovery: 0.30
-  upside:
-    lending:
-      cdr: 0.030
-      recovery: 0.45
+  base:
+    label: Base book
+  default_spike:
+    label: Default spike
+    driver_scale:
+      default_rate: 2.8
+    period_shocks:
+      - driver: default_rate
+        start: 8
+        end: 16
+        scale: 1.4
+  origination_freeze:
+    label: Origination freeze
+    driver_scale:
+      origination_amount: 0.25
+  warehouse_stress:
+    label: Warehouse spread shock
+    overrides:
+      facility.annual_rate: 0.098
+  recession:
+    label: Recession case
+    driver_scale:
+      default_rate: 3.2
+      origination_amount: 0.70
+      recovery_rate: 0.55
+    overrides:
+      facility.annual_rate: 0.092
+
 monte_carlo:
-  n_paths: 800
-  cdr_vol: 0.012
+  n_paths: 160
+  seed: 7
+  shocks:
+    - driver: default_rate
+      distribution: lognormal
+      sigma: 0.28
+      clip_min: 0.40
+      clip_max: 2.40
+    - driver: recovery_rate
+      distribution: normal
+      sigma: 0.12
+      clip_min: 0.55
+      clip_max: 1.35
+    - driver: origination_amount
+      distribution: lognormal
+      sigma: 0.15
+      clip_min: 0.50
+      clip_max: 1.50
+
+optimizer:
+  variable: decision
+  objective: maximize
+  low: 0.0
+  high: 2.2
+  driver_scales: [origination_amount]
+  max_facility_utilization: 0.92
+  require_min_cash: true
+  tol: 0.0005
+  max_iter: 36
