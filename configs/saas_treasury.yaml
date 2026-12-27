@@ -1,0 +1,157 @@
+venture_name: Northline Analytics Treasury
+venture_type: saas_treasury
+currency: USD
+frequency: monthly
+start_date: 2026-01-31
+n_periods: 24
+seed: 11
+
+opening:
+  cash: 12000000
+  receivables: 2100000
+  facility_drawn: 0
+  mrr: 2100000
+  recognized_revenue: 2100000
+
+balance_sheet:
+  gav_accounts: [cash, receivables]
+  liability_accounts: [facility_drawn]
+
+min_cash: 1500000
+
+facility:
+  enabled: true
+  limit: 6000000
+  annual_rate: 0.094
+  unused_fee: 0.0025
+  auto_draw: true
+  auto_repay: true
+  repay_buffer: 400000
+
+drivers:
+  growth_rate:
+    kind: constant
+    value: 0.031
+  churn_rate:
+    kind: constant
+    value: 0.013
+  fixed_opex:
+    kind: linear
+    start: 1680000
+    end: 1980000
+  variable_opex_ratio:
+    kind: constant
+    value: 0.18
+  churn_shock:
+    kind: constant
+    value: 1.0
+
+computations:
+  - name: recognized_revenue
+    expr: mrr
+  - name: churned_mrr
+    expr: mrr * churn_rate * churn_shock
+  - name: new_mrr
+    expr: mrr * growth_rate
+  - name: collections
+    expr: lag(recognized_revenue, 1)
+  - name: variable_opex
+    expr: variable_opex_ratio * recognized_revenue
+  - name: total_opex
+    expr: fixed_opex + variable_opex
+
+cashflows:
+  - name: collections
+    amount: collections
+    postings: {cash: 1.0}
+  - name: operating_expenses
+    amount: total_opex
+    postings: {cash: -1.0}
+
+rollforwards:
+  - account: mrr
+    expr: max(mrr + new_mrr - churned_mrr, 0)
+  - account: receivables
+    expr: max(receivables + recognized_revenue - collections, 0)
+
+fees: []
+
+covenants:
+  - name: min_cash
+    expr: cash
+    operator: ">="
+    threshold: 1500000
+  - name: revolver_headroom
+    expr: undrawn_facility
+    operator: ">="
+    threshold: 500000
+  - name: max_utilization
+    expr: facility_utilization
+    operator: "<="
+    threshold: 0.95
+
+metrics:
+  lp_contributions: []
+  lp_distributions: []
+  terminal_account: equity
+
+scenarios:
+  base:
+    label: Base plan
+  churn_shock:
+    label: Churn shock
+    driver_scale:
+      churn_rate: 1.7
+    period_shocks:
+      - driver: churn_shock
+        start: 4
+        end: 10
+        scale: 1.35
+  growth_stall:
+    label: Growth stall
+    driver_scale:
+      growth_rate: 0.35
+  opex_overrun:
+    label: Opex overrun
+    driver_scale:
+      fixed_opex: 1.18
+  downside:
+    label: Combined downside
+    driver_scale:
+      growth_rate: 0.40
+      churn_rate: 1.55
+      fixed_opex: 1.12
+    overrides:
+      facility.annual_rate: 0.115
+
+monte_carlo:
+  n_paths: 160
+  seed: 11
+  shocks:
+    - driver: growth_rate
+      distribution: normal
+      sigma: 0.22
+      clip_min: 0.20
+      clip_max: 1.70
+    - driver: churn_rate
+      distribution: lognormal
+      sigma: 0.20
+      clip_min: 0.50
+      clip_max: 2.00
+    - driver: fixed_opex
+      distribution: lognormal
+      sigma: 0.08
+      clip_min: 0.85
+      clip_max: 1.25
+
+optimizer:
+  variable: decision
+  objective: maximize
+  low: 0.6
+  high: 1.8
+  driver_scales: [fixed_opex]
+  max_facility_utilization: 0.95
+  require_min_cash: true
+  min_runway_periods: 6
+  tol: 0.0005
+  max_iter: 36

@@ -1,0 +1,161 @@
+venture_name: Cedar Ridge Buyout Fund III
+venture_type: private_fund
+currency: USD
+frequency: quarterly
+start_date: 2026-03-31
+n_periods: 16
+seed: 42
+
+opening:
+  cash: 18000000
+  investments: 242000000
+  facility_drawn: 22000000
+  committed_capital: 400000000
+  called_capital: 265000000
+  receivables: 0
+
+balance_sheet:
+  gav_accounts: [cash, investments, receivables]
+  liability_accounts: [facility_drawn]
+
+min_cash: 8000000
+
+facility:
+  enabled: true
+  limit: 70000000
+  annual_rate: 0.062
+  unused_fee: 0.0035
+  auto_draw: true
+  auto_repay: true
+  repay_buffer: 6000000
+
+drivers:
+  call_rate:
+    kind: schedule
+    values: [0.10, 0.09, 0.08, 0.07, 0.06, 0.05, 0.02, 0.015, 0.01, 0.01, 0.008, 0.005, 0.005, 0.004, 0.003, 0.002]
+  deploy_rate:
+    kind: schedule
+    values: [0.038, 0.036, 0.033, 0.030, 0.027, 0.024, 0.010, 0.008, 0.006, 0.005, 0.004, 0.003, 0.003, 0.002, 0.002, 0.001]
+  realization_rate:
+    kind: schedule
+    values: [0.018, 0.020, 0.022, 0.025, 0.028, 0.032, 0.038, 0.044, 0.050, 0.055, 0.060, 0.064, 0.068, 0.070, 0.072, 0.075]
+  appreciation_rate:
+    kind: constant
+    value: 0.016
+  distribution_ratio:
+    kind: constant
+    value: 0.88
+  investment_period:
+    kind: schedule
+    values: [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+computations:
+  - name: uncalled
+    expr: committed_capital - called_capital
+  - name: capital_calls
+    expr: clip(call_rate * uncalled, 0, uncalled)
+  - name: deployments
+    expr: deploy_rate * committed_capital * investment_period + deploy_rate * 0.15 * committed_capital * (1 - investment_period)
+  - name: realizations
+    expr: clip(realization_rate * investments, 0, investments)
+  - name: distributions
+    expr: distribution_ratio * realizations
+
+marks:
+  - name: appreciation
+    account: investments
+    rate: appreciation_rate
+
+cashflows:
+  - name: capital_calls
+    amount: capital_calls
+    postings: {cash: 1.0, called_capital: 1.0}
+  - name: deployments
+    amount: deployments
+    postings: {cash: -1.0, investments: 1.0}
+  - name: realizations
+    amount: realizations
+    postings: {cash: 1.0, investments: -1.0}
+  - name: distributions
+    amount: distributions
+    postings: {cash: -1.0}
+
+fees:
+  - name: management_fee
+    basis: gav * investment_period + nav * (1 - investment_period)
+    annual_rate: 0.015
+    timing: beginning
+
+covenants:
+  - name: min_cash
+    expr: cash
+    operator: ">="
+    threshold: 8000000
+  - name: max_utilization
+    expr: facility_utilization
+    operator: "<="
+    threshold: 0.90
+  - name: uncalled_floor
+    expr: committed_capital - called_capital
+    operator: ">="
+    threshold: -1.0
+
+metrics:
+  lp_contributions: [capital_calls]
+  lp_distributions: [distributions]
+  terminal_account: nav
+
+scenarios:
+  base:
+    label: Base pacing
+  slow_realizations:
+    label: Delayed exits
+    driver_scale:
+      realization_rate: 0.55
+  call_acceleration:
+    label: Faster capital calls
+    driver_scale:
+      call_rate: 1.25
+  rate_shock:
+    label: Facility rate shock
+    overrides:
+      facility.annual_rate: 0.095
+  harvest_stress:
+    label: Combined exit delay and rate shock
+    driver_scale:
+      realization_rate: 0.32
+      appreciation_rate: 0.15
+    overrides:
+      facility.annual_rate: 0.090
+
+monte_carlo:
+  n_paths: 160
+  seed: 42
+  shocks:
+    - driver: realization_rate
+      distribution: lognormal
+      sigma: 0.22
+      clip_min: 0.35
+      clip_max: 1.70
+    - driver: appreciation_rate
+      distribution: normal
+      sigma: 0.18
+      clip_min: 0.40
+      clip_max: 1.60
+    - driver: deploy_rate
+      distribution: lognormal
+      sigma: 0.12
+      clip_min: 0.60
+      clip_max: 1.40
+
+optimizer:
+  variable: decision
+  objective: maximize
+  low: 0.0
+  high: 2.4
+  driver_scales: [deploy_rate]
+  max_facility_utilization: 0.90
+  require_min_cash: true
+  min_runway_periods: null
+  tol: 0.0005
+  max_iter: 36
