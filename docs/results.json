@@ -1,0 +1,232 @@
+[
+  {
+    "config": "configs/fund_pacing.yaml",
+    "name": "northwind_buyout_iii",
+    "kind": "fund_pacing",
+    "scenario": "base",
+    "metrics": {
+      "commitment": 100000000.0,
+      "paid_in": 100000000.0,
+      "distributed": 156664140.394734,
+      "ending_nav": 0.0,
+      "dpi": 1.566641,
+      "rvpi": 0.0,
+      "tvpi": 1.566641,
+      "irr": 0.081675,
+      "npv": 579772.256649
+    },
+    "monte_carlo": {
+      "irr_p10": 0.073313,
+      "irr_p50": 0.080582,
+      "irr_p90": 0.088007,
+      "tvpi_p10": 1.517935,
+      "tvpi_p50": 1.559658,
+      "tvpi_p90": 1.603764
+    }
+  },
+  {
+    "config": "configs/fund_pacing.yaml",
+    "name": "northwind_buyout_iii",
+    "kind": "fund_pacing",
+    "scenario": "downside",
+    "metrics": {
+      "commitment": 100000000.0,
+      "paid_in": 100000000.0,
+      "distributed": 129057351.046295,
+      "ending_nav": 0.0,
+      "dpi": 1.290574,
+      "rvpi": 0.0,
+      "tvpi": 1.290574,
+      "irr": 0.029563,
+      "npv": -16561661.029226
+    },
+    "monte_carlo": {}
+  },
+  {
+    "config": "configs/fund_pacing.yaml",
+    "name": "northwind_buyout_iii",
+    "kind": "fund_pacing",
+    "scenario": "upside",
+    "metrics": {
+      "commitment": 100000000.0,
+      "paid_in": 100000000.0,
+      "distributed": 169632593.305306,
+      "ending_nav": 0.0,
+      "dpi": 1.696326,
+      "rvpi": 0.0,
+      "tvpi": 1.696326,
+      "irr": 0.111236,
+      "npv": 10494724.80286
+    },
+    "monte_carlo": {}
+  },
+  {
+    "config": "configs/lending_portfolio.yaml",
+    "name": "consumer_installment_book",
+    "kind": "lending_portfolio",
+    "scenario": "base",
+    "metrics": {
+      "original_balance": 30000000.0,
+      "n_loans": 1200,
+      "cumulative_default": 1945241.41303,
+      "cumulative_loss": 1206049.676079,
+      "loss_rate": 0.040202,
+      "wal_years": 1.41271,
+      "irr": 0.104677,
+      "npv": 527594.617531,
+      "ending_balance": 0.0
+    },
+    "monte_carlo": {
+      "loss_p10": 0.026208,
+      "loss_p50": 0.039242,
+      "loss_p90": 0.051752,
+      "irr_p10": 0.095093,
+      "irr_p50": 0.105466,
+      "irr_p90": 0.116089
+    }
+  },
+  {
+    "config": "configs/lending_portfolio.yaml",
+    "name": "consumer_installment_book",
+    "kind": "lending_portfolio",
+    "scenario": "downside",
+    "metrics": {
+      "original_balance": 30000000.0,
+      "n_loans": 1200,
+      "cumulative_default": 3288396.807032,
+      "cumulative_loss": 2301877.764923,
+      "loss_rate": 0.076729,
+      "wal_years": 1.412306,
+      "irr": 0.076664,
+      "npv": -485890.941028,
+      "ending_balance": 0.0
+    },
+    "monte_carlo": {}
+  },
+  {
+    "config": "configs/lending_portfolio.yaml",
+    "name": "consumer_installment_book",
+    "kind": "lending_portfolio",
+    "scenario": "upside",
+    "metrics": {
+      "original_balance": 30000000.0,
+      "n_loans": 1200,
+      "cumulative_default": 1307100.040629,
+      "cumulative_loss": 718905.022346,
+      "loss_rate": 0.023964,
+      "wal_years": 1.434102,
+      "irr": 0.117697,
+      "npv": 1003349.769267,
+      "ending_balance": 0.0
+    },
+    "monte_carlo": {}
+  },
+  {
+    "config": "configs/project_finance.yaml",
+    "name": "andes_solar_spv",
+    "kind": "project_finance",
+    "scenario": "base",
+    "metrics": {
+      "capex": 85000000.0,
+      "debt": 59500000.0,
+      "equity": 25500000.0,
+      "min_dscr": 1.384078,
+      "avg_dscr": 1.459453,
+      "ending_debt": 0.0,
+      "equity_irr": 0.124965,
+      "equity_npv": 8704565.665636,
+      "sources_uses_gap": 0.0
+    },
+    "monte_carlo": {
+      "equity_irr_p10": 0.081575,
+      "equity_irr_p50": 0.127597,
+      "equity_irr_p90": 0.166697,
+      "min_dscr_p10": 1.3,
+      "min_dscr_p50": 1.393323
+    }
+  },
+  {
+    "config": "configs/project_finance.yaml",
+    "name": "andes_solar_spv",
+    "kind": "project_finance",
+    "scenario": "downside",
+    "metrics": {
+      "capex": 85000000.0,
+      "debt": 59500000.0,
+      "equity": 25500000.0,
+      "min_dscr": 1.3,
+      "avg_dscr": 1.3,
+      "ending_debt": 9241512.116564,
+      "equity_irr": 0.067272,
+      "equity_npv": -2412437.377155,
+      "sources_uses_gap": 0.0
+    },
+    "monte_carlo": {}
+  },
+  {
+    "config": "configs/project_finance.yaml",
+    "name": "andes_solar_spv",
+    "kind": "project_finance",
+    "scenario": "upside",
+    "metrics": {
+      "capex": 85000000.0,
+      "debt": 59500000.0,
+      "equity": 25500000.0,
+      "min_dscr": 1.520371,
+      "avg_dscr": 1.595746,
+      "ending_debt": 0.0,
+      "equity_irr": 0.163113,
+      "equity_npv": 16409021.135151,
+      "sources_uses_gap": 0.0
+    },
+    "monte_carlo": {}
+  },
+  {
+    "config": "configs/treasury.yaml",
+    "name": "corporate_13_week",
+    "kind": "treasury",
+    "scenario": "base",
+    "metrics": {
+      "opening_cash": 4200000.0,
+      "ending_cash": 4900000.0,
+      "minimum_cash": 3220000.0,
+      "covenant": 1500000.0,
+      "breach_weeks": 0,
+      "funding_need": 0.0,
+      "headroom": 1720000.0
+    },
+    "monte_carlo": {}
+  },
+  {
+    "config": "configs/treasury.yaml",
+    "name": "corporate_13_week",
+    "kind": "treasury",
+    "scenario": "downside",
+    "metrics": {
+      "opening_cash": 4200000.0,
+      "ending_cash": -42000.0,
+      "minimum_cash": -162400.0,
+      "covenant": 1500000.0,
+      "breach_weeks": 10,
+      "funding_need": 1662400.0,
+      "headroom": -1662400.0
+    },
+    "monte_carlo": {}
+  },
+  {
+    "config": "configs/treasury.yaml",
+    "name": "corporate_13_week",
+    "kind": "treasury",
+    "scenario": "upside",
+    "metrics": {
+      "opening_cash": 4200000.0,
+      "ending_cash": 5370400.0,
+      "minimum_cash": 3259200.0,
+      "covenant": 1500000.0,
+      "breach_weeks": 0,
+      "funding_need": 0.0,
+      "headroom": 1759200.0
+    },
+    "monte_carlo": {}
+  }
+]

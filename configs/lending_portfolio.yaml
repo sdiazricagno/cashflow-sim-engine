@@ -1,0 +1,27 @@
+name: consumer_installment_book
+kind: lending_portfolio
+seed: 7
+discount_rate: 0.09
+lending:
+  n_loans: 1200
+  total_balance: 30000000
+  wac: 0.129
+  term_months: 36
+  cpr: 0.10
+  cdr: 0.045
+  recovery: 0.38
+  recovery_lag_months: 4
+scenarios:
+  base: {}
+  downside:
+    lending:
+      cdr: 0.075
+      cpr: 0.07
+      recovery: 0.30
+  upside:
+    lending:
+      cdr: 0.030
+      recovery: 0.45
+monte_carlo:
+  n_paths: 800
+  cdr_vol: 0.012

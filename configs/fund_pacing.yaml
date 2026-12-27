@@ -1,0 +1,26 @@
+name: northwind_buyout_iii
+kind: fund_pacing
+seed: 42
+discount_rate: 0.08
+fund:
+  commitment: 100000000
+  life_years: 10
+  investment_period_years: 5
+  call_rate: 0.28
+  growth_rate: 0.11
+  yield: 0.02
+  bow: 2.4
+  management_fee: 0.015
+scenarios:
+  base: {}
+  downside:
+    fund:
+      growth_rate: 0.06
+      call_rate: 0.32
+  upside:
+    fund:
+      growth_rate: 0.14
+      bow: 2.1
+monte_carlo:
+  n_paths: 1500
+  growth_vol: 0.05

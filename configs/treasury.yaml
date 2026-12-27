@@ -1,0 +1,26 @@
+name: corporate_13_week
+kind: treasury
+seed: 3
+discount_rate: 0.05
+treasury:
+  weeks: 13
+  opening_cash: 4200000
+  min_cash: 1500000
+  weekly_receipts: 980000
+  weekly_opex: 610000
+  payroll_weeks: [2, 6, 10]
+  payroll: 740000
+  tax_week: 8
+  tax: 520000
+  debt_service_week: 12
+  debt_service: 390000
+scenarios:
+  base: {}
+  downside:
+    treasury:
+      receipt_haircut: 0.18
+      receipt_delay_weeks: 2
+      cost_uplift: 0.12
+  upside:
+    treasury:
+      receipt_haircut: -0.04
